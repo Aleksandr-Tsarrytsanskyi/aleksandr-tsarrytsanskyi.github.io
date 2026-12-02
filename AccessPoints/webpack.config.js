@@ -48,6 +48,7 @@ module.exports = {
       {
         test: /\.(jpe?g|png)$/i,
         type: "asset/resource",
+        //  include: path.resolve(__dirname, "public/images/compress"),
         use: path.resolve(__dirname, "webp-loader.js"),
         generator: {
           filename: "images/[name].[contenthash:8].webp",
