@@ -1,5 +1,5 @@
 import "../stylesheets/style.css";
-
+import './lightbox.js';
 
 
 function initBurgerMenu() {
