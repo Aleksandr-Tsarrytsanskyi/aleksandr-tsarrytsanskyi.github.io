@@ -1,23 +1,28 @@
 
 const path = require("path");
+
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 
-module.exports = {
-    // Корень исходных файлов
-    context: path.resolve(__dirname, "public"),
+const ImageOptimizerPlugin = require("./image-optimizer");
 
-    mode: "development",
+const publicPath = path.resolve(__dirname, "public");
+const distPath = path.resolve(__dirname, "dist");
+
+module.exports = {
+    context: publicPath,
+
+    mode: "production",
     devtool: false,
 
     entry: {
-        main: path.resolve(__dirname, "public/javascripts/main.js"),
+        main: path.resolve(publicPath, "javascripts/main.js"),
     },
 
     output: {
         filename: "javascripts/[name].[contenthash:8].js",
-        path: path.resolve(__dirname, "dist"),
+        path: distPath,
         clean: true,
     },
 
@@ -27,7 +32,7 @@ module.exports = {
 
     devServer: {
         static: {
-            directory: path.resolve(__dirname, "dist"),
+            directory: distPath,
         },
         port: 3000,
         open: true,
@@ -36,29 +41,6 @@ module.exports = {
 
     module: {
         rules: [
-
-            // HTML
-            {
-  test: /\.html$/i,
-  loader: "html-loader",
-  options: {
-    sources: {
-      list: [
-        {
-          tag: "img",
-          attribute: "src",
-          type: "src"
-        },
-        {
-          tag: "img",
-          attribute: "srcset",
-          type: "srcset"
-        }
-      ]
-    }
-  }
-},
-
             // CSS
             {
                 test: /\.css$/i,
@@ -69,39 +51,20 @@ module.exports = {
                 ],
             },
 
-            // JPG, JPEG, PNG -> WEBP
-            {
-                test: /\.(jpe?g|png)$/i,
-
-                include: path.resolve(__dirname, "public/images"),
-
-                type: "asset/resource",
-
-                use: [
-                    {
-                        loader: path.resolve(__dirname, "webp-loader.js"),
-                    },
-                ],
-
-                generator: {
-                    filename: "[path][name].[contenthash:8].webp",
-                },
-            },
-
-            // WEBP, SVG, GIF, AVIF, ICO
+            // WEBP / SVG / GIF / AVIF / ICO
             {
                 test: /\.(webp|svg|gif|avif|ico)$/i,
 
-                include: path.resolve(__dirname, "public/images"),
+                include: path.resolve(publicPath, "images"),
 
                 type: "asset/resource",
 
                 generator: {
-                    filename: "[path][name].[contenthash:8][ext]",
+                    filename: "images/[name].[contenthash:8][ext]",
                 },
             },
 
-            // FONTS
+            // Шрифты
             {
                 test: /\.(woff2?|ttf|otf|eot)$/i,
 
@@ -115,22 +78,38 @@ module.exports = {
     },
 
     plugins: [
-      new CopyPlugin({
-    patterns: [
-        {
-            from: path.resolve(__dirname, "site.webmanifest"),
-            to: "site.webmanifest",
-        },
-        {
-            from: path.resolve(__dirname, "favicon.svg"),
-            to: "favicon.svg",
-        },
-        {
-            from: path.resolve(__dirname, "apple-touch-icon.png"),
-            to: "apple-touch-icon.png",
-        },
-    ],
-}),
+        // Копирование всей папки images
+        new CopyPlugin({
+            patterns: [
+                {
+                    from: path.resolve(publicPath, "images"),
+                    to: "images",
+                    noErrorOnMissing: true,
+                },
+
+                {
+                    from: path.resolve(__dirname, "site.webmanifest"),
+                    to: "site.webmanifest",
+                    noErrorOnMissing: true,
+                },
+
+                {
+                    from: path.resolve(__dirname, "favicon.svg"),
+                    to: "favicon.svg",
+                    noErrorOnMissing: true,
+                },
+
+                {
+                    from: path.resolve(__dirname, "apple-touch-icon.png"),
+                    to: "apple-touch-icon.png",
+                    noErrorOnMissing: true,
+                },
+            ],
+        }),
+
+        // Автоматическая конвертация и оптимизация изображений
+        new ImageOptimizerPlugin(),
+
         // CSS
         new MiniCssExtractPlugin({
             filename: "styles.css",
@@ -138,7 +117,7 @@ module.exports = {
 
         // Главная страница
         new HtmlWebpackPlugin({
-            template: path.resolve(__dirname, "public/index.html"),
+            template: path.resolve(publicPath, "index.html"),
             filename: "index.html",
             scriptLoading: "defer",
             minify: true,
@@ -146,11 +125,10 @@ module.exports = {
 
         // Страница платформ
         new HtmlWebpackPlugin({
-            template: path.resolve(__dirname, "public/platforms.html"),
+            template: path.resolve(publicPath, "platforms.html"),
             filename: "platforms.html",
             scriptLoading: "defer",
             minify: true,
         }),
-
     ],
 };

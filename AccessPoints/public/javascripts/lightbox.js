@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
             draggable: true,
             closeButton: true,
             closeOnOutsideClick: true,
+             arrows: true,
             openEffect: 'fade',
             closeEffect: 'fade',
             slideEffect: 'slide',
