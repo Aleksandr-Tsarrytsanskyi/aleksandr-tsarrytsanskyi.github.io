@@ -1,6 +1,6 @@
 import "../stylesheets/style.css";
 import './lightbox.js';
-import '../stylesheets/glightbox.css';
+
 
 
 function initBurgerMenu() {
